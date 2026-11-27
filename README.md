@@ -50,6 +50,70 @@ databricks bundle run smoke_test          # verify compute + schemas
 
 Dev and prod live in the same workspace. Development mode prefixes schemas per user (`dev_<user>_bronze`), while prod uses plain names (`bronze`), all in the `workspace` catalog. Deploy prod with `databricks bundle deploy -t prod`.
 
+## Running it
+
+Every step is a bundle job: `databricks bundle run <job> [--params k=v,...]`. Run
+`databricks bundle deploy` first whenever the code or `resources/` changed. The topic docs
+explain each job in detail.
+
+### Refresh before a series (or daily in season)
+
+```bash
+databricks bundle run ingest              # new games → bronze, silver, gold; then runs features
+databricks bundle run recommend_pitches   # scores the next Pirates series, then simulates matchups
+databricks bundle run register_recommender  # new snapshot for the serving endpoint
+```
+
+- `ingest` pulls the last 3 days and then starts the `features` job itself, so the feature
+  tables are current when it finishes. Its daily schedule is in `ingest.job.yml`, paused.
+- `recommend_pitches` finds the next series within 10 days and writes the tables the Series
+  prep dashboard reads, so the dashboard is up to date when it finishes. For a past or
+  specific series: `--params series_start=2026-09-25` (and `opponent_id`, `lineup`,
+  `pitchers` to override the projected lineup and staff).
+- `register_recommender` snapshots every player's data as of today and moves the endpoint
+  `pitch-recommender-<target>` to the new version. Skip it if you don't use the endpoint.
+
+### Retrain the outcome models
+
+When new seasons arrive, or after changing features or model code:
+
+1. **Rebuild features** if a feature definition changed:
+   `databricks bundle run features --params full_rebuild=true`.
+2. **Train as challengers**:
+   `databricks bundle run train_outcome_models --params promote=never,evaluate_alias=challenger`
+   (change `train_seasons` and `test_season` for a new season). This registers each model
+   as `@challenger` and evaluates and backtests them.
+3. **Forward test the challengers**: `databricks bundle run forward_test --params model_alias=challenger`,
+   and compare with the champion's results in the `outcome_models` MLflow experiment.
+4. **Compare on a real series** without touching the dashboard's tables:
+   `databricks bundle run recommend_pitches --params model_alias=challenger,options_table=challenger_option_scores,simulations_table=challenger_simulations`.
+5. **Promote:** for each model, move `@previous` to the current champion's version and
+   `@champion` to the challenger's (Catalog Explorer → model → Aliases, or
+   `databricks registered-models set-alias <ml schema>.outcome_<name> champion <version>`).
+   Then rerun the series refresh above.
+
+`promote=if_better` (the default) promotes on test log loss alone, and `promote=always`
+promotes whatever was trained (for when the models' inputs change). See
+[docs/outcome_models.md](docs/outcome_models.md) for why promotion rests on the forward
+test.
+
+### Roll back
+
+Point each `outcome_<name>` model's `@champion` alias back at its `@previous` version,
+then rerun `recommend_pitches` and `register_recommender`.
+
+### Jobs
+
+| Job | What it does | Main parameters | Docs |
+|---|---|---|---|
+| `smoke_test` | checks compute and schemas | | |
+| `ingest` | Savant and Stats API → bronze → silver → gold, then `features` | `start_date`, `end_date` | below |
+| `features` | batter profile and pitcher arsenal feature tables | `start_date`, `end_date`, `full_rebuild` | [features](docs/features.md) |
+| `train_outcome_models` | trains, evaluates and backtests the 5 outcome models | `train_seasons`, `test_season`, `promote`, `evaluate_alias`, `models` | [outcome models](docs/outcome_models.md) |
+| `forward_test` | simulator as of a date against later results | `as_of`, `model_alias` | [simulator](docs/simulator.md#forward-in-time-test) |
+| `recommend_pitches` | pitch options for a series, then matchup simulations | `series_start`, `opponent_id`, `lineup`, `pitchers`, `model_alias` | [recommender](docs/recommender.md), [simulator](docs/simulator.md) |
+| `register_recommender` | snapshot, register and serve the real-time recommender | `as_of_date` | [serving](docs/serving.md) |
+
 ## Ingestion
 The `ingest` job runs two tasks:
 

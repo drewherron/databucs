@@ -61,14 +61,14 @@ table's labels (names, lineup spot, sides, probable starter) and:
 
 | Pitcher | Runs (usual) | K% | BB% | Pitches/PA | Gain, recommended | Gain, best |
 |---|---|---|---|---|---|---|
-| Jared Jones | −1.75 | 26.9 | 8.6 | 3.86 | 2.88 | 3.15 |
-| Mason Montgomery | −1.49 | 27.5 | 8.4 | 3.85 | 3.10 | 3.36 |
-| Bubba Chandler | −1.39 | 23.6 | 8.0 | 3.76 | 2.73 | 2.88 |
-| Wilber Dotel | −1.24 | 23.8 | 7.3 | 3.78 | 2.68 | 2.86 |
-| Paul Skenes | −1.01 | 22.9 | 7.9 | 3.87 | 2.21 | 2.40 |
+| Jared Jones | −1.91 | 28.0 | 8.8 | 3.91 | 2.99 | 3.34 |
+| Mason Montgomery | −1.76 | 29.4 | 9.0 | 3.92 | 2.48 | 2.74 |
+| Paul Skenes | −1.30 | 24.6 | 8.2 | 3.93 | 2.25 | 2.45 |
+| Wilber Dotel | −0.70 | 22.6 | 7.3 | 3.78 | 2.15 | 2.27 |
+| Carmen Mlodzinski | −0.47 | 20.5 | 6.4 | 3.69 | 2.20 | 2.33 |
 | … | | | | | | |
-| Brandon Eisert | +1.36 | 21.9 | 12.4 | 3.87 | 3.62 | 3.73 |
-| Kirby Yates | +1.40 | 23.4 | 11.4 | 3.99 | 2.14 | 2.21 |
+| Brandon Eisert | +0.95 | 24.0 | 12.5 | 3.93 | 3.18 | 3.30 |
+| Khristian Curtis | +1.18 | 18.4 | 14.1 | 3.84 | 3.93 | 4.07 |
 
 **Checked against what they really did in 2026** (13 pitchers with at least 100 plate
 appearances before the series; real rates are against all batters, simulated against
@@ -76,25 +76,26 @@ Detroit's lineup):
 
 | | Correlation | Spread (sd), simulated | Spread, real | Mean, simulated | Mean, real |
 |---|---|---|---|---|---|
-| K% | 0.71 | 2.0 | 4.8 | 23.7 | 26.4 |
-| BB% | 0.49 | 2.3 | 1.9 | 9.8 | 9.3 |
+| K% | 0.86 | 2.7 | 4.8 | 24.4 | 26.4 |
+| BB% | 0.55 | 2.2 | 1.9 | 9.9 | 9.3 |
 
 What it shows:
-- **The order is mostly right but the spread is too narrow, especially for strikeouts.**
-  Montgomery strikes out 37.8% in reality and 27.5% in the simulation; Skenes 28.0% and
-  22.9%. The outcome models describe a pitch by its traits (velocity, movement, release),
-  not by who throws it, so pitchers whose stuff plays above its measurements get pulled
-  toward the average. That's why Skenes ranks fifth.
+- **The order is right but the spread is still too narrow, especially for strikeouts.**
+  Montgomery strikes out 37.8% in reality and 29.4% in the simulation; Skenes 28.0% and
+  24.6%. The models mostly describe a pitch by its traits (velocity, movement, release),
+  so pitchers whose stuff plays above its measurements are pulled toward the average. The
+  results-over-expected features (below) narrowed this: with the earlier models the K%
+  correlation was 0.71, the simulated spread 2.0, and Skenes ranked fifth.
 - **Following the report's top option every pitch gains 2–5 runs per 100 plate
   appearances** over the usual mix. That's an upper bound: options assume a league-average
   miss while the usual mix is valued at where his pitches really landed (see
   [recommender.md](recommender.md)), and a pitcher who throws the same thing every time in
   a count would be predictable, which the models can't see.
 - **One pitch at a time is nearly as good as planning the whole plate appearance:**
-  `best` adds only 0.1–0.3 runs per 100 over `recommended`. Run expectancy by count
+  `best` adds only 0.1–0.4 runs per 100 over `recommended`. Run expectancy by count
   already prices in what comes later, so the report's per-pitch ranking doesn't need a
   plan to be useful.
-- Wilder relievers (Soto, Ramírez, Doval, Curtis) get the biggest gains: their usual mix
+- Wilder relievers (Doval, Soto, Ramírez, Curtis) get the biggest gains: their usual mix
   walks 12–14% of these batters, and the recommended options throw more strikes.
 
 ## Forward-in-time test
@@ -149,7 +150,7 @@ results on established pitches: Montgomery throws more four-seamers (8.7 points 
 whiffs than expected), Weaver more changeups. The one odd shift, a rookie's 25-pitch
 slider becoming his top option, led to the established-pitch rule in
 [recommender.md](recommender.md#options-and-scenarios). Skenes moved from fifth to third
-in the rankings. The Detroit table above is from the earlier models.
+in the rankings.
 
 ## Dashboard
 
