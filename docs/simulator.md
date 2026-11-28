@@ -80,12 +80,14 @@ Detroit's lineup):
 | BB% | 0.55 | 2.2 | 1.9 | 9.9 | 9.3 |
 
 What it shows:
-- **The order is right but the spread is still too narrow, especially for strikeouts.**
-  Montgomery strikes out 37.8% in reality and 29.4% in the simulation; Skenes 28.0% and
-  24.6%. The models mostly describe a pitch by its traits (velocity, movement, release),
-  so pitchers whose stuff plays above its measurements are pulled toward the average. The
-  results-over-expected features (below) narrowed this: with the earlier models the K%
-  correlation was 0.71, the simulated spread 2.0, and Skenes ranked fifth.
+- **The order is mostly right, and the simulated rates are closer together than the real
+  ones.** Montgomery strikes out 37.8% in reality and 29.4% in the simulation; Skenes 28.0%
+  and 24.6%. Part of that is correct: real rates over a few hundred plate appearances
+  include luck, and a forecast that isn't perfectly accurate should be pulled toward the
+  average (an honest forecast's spread is about its accuracy times the true spread). So
+  the thing to improve is accuracy, and the spread follows. The forward test below
+  measures both without the same-season advantage. With the earlier models the K%
+  correlation here was 0.71, the simulated spread 2.0, and Skenes ranked fifth.
 - **Following the report's top option every pitch gains 2–5 runs per 100 plate
   appearances** over the usual mix. That's an upper bound: options assume a league-average
   miss while the usual mix is valued at where his pitches really landed (see
@@ -128,7 +130,8 @@ Baseline, the current @champion models (60 pitchers):
 | BB% | 0.45 | 0.44 | 8.7 | 7.7 | 2.0 | 2.3 (1.8) |
 
 - **Strikeouts are where the models fall short.** They forecast worse than the naive rate
-  (0.61 vs 0.71), and their spread is about 60% of the true spread.
+  (0.61 vs 0.71). Their spread is about 60% of the true spread; a forecast with this
+  accuracy should be narrower than the truth, but not by that much.
 - **Walks are fine.** The models match the naive forecast, and their spread is about right.
   They run about 1 point high, partly because the hitter panel isn't the batters the
   pitchers really faced.
@@ -152,6 +155,21 @@ slider becoming his top option, led to the established-pitch rule in
 [recommender.md](recommender.md#options-and-scenarios). Skenes moved from fifth to third
 in the rankings.
 
+**Tried and not kept** (challengers, same test):
+
+| | Champion | Fitted priors | Fitted priors + called strikes |
+|---|---|---|---|
+| K% correlation | 0.70 | 0.70 | 0.67 |
+| K% spread | 3.7 | 4.0 | 3.9 |
+| BB% correlation | 0.43 | 0.43 | 0.36 |
+
+- *Fitted priors:* the results-over-expected priors fitted by empirical Bayes (see
+  [features.md](features.md#pitcher_arsenal_features)) instead of chosen by judgment. No
+  change in accuracy, so not worth a retrain on its own.
+- *Called strikes over expected:* how often each pitch is taken for a strike compared with
+  the league in the same cell. Worse on both rates. Called strikes at the edges depend on
+  the catcher and umpire as much as the pitcher, so the feature is likely mostly noise.
+
 ## Dashboard
 
 The Series prep dashboard's **Matchup rankings** page shows these numbers: pitchers ranked
@@ -161,8 +179,9 @@ Pirates), a table of how their plate appearances end, and a pitcher × hitter gr
 
 ## Limitations
 
-- **Compressed talent:** see above. Rankings are better read as an order than as sizes.
-  Adding the pitcher's own past results (or a pitcher effect) would widen the spread.
+- **Accuracy limits the spread:** see above. Rankings are better read as an order than as
+  sizes. What the models still can't see about a pitch (sequencing, deception beyond its
+  recent results, command) is where better forecasts would come from.
 - **One starting state:** one out, bases empty, a mid-game tie the second time through.
   Runners change both the run values and pitch choices.
 - **No adaptation:** the batter doesn't adjust to a predictable pitcher, and the pitcher

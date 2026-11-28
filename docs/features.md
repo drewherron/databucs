@@ -94,6 +94,9 @@ situations:
 - the expected rate is the league's over the same trailing window, for the same pitch
   group × zone × count group, so a pitcher isn't credited for where or when he throws it
 - shrunk toward 0 with priors of 30 swings, 40 out-of-zone pitches and 25 balls in play
+  (judgment calls; empirical Bayes over 2024 and 2025 fits about 50, 80 and 300, but
+  using the fitted values didn't change the forward test, see
+  [simulator.md](simulator.md#forward-in-time-test))
 
 These describe what measurements miss (deception, tunneling, command within a zone). They
 only use pitches before the row's date, so the forward-in-time test in
