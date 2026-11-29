@@ -270,7 +270,7 @@ Free Edition serverless compute.
 - **One miss size for everyone.** Command varies by pitcher and pitch type (breaking balls
   miss more), but there's one league-wide 0.65 ft spread.
   - For pitchers with better command, the usual mix can beat every aimed option, and
-    everything shows as "avoid". That's 0.5–7% of demo situations, concentrated in a few
+    everything shows as "avoid". That's 1–9% of demo situations, concentrated in a few
     pitchers.
   - A per-pitcher estimate needs intended targets, which public data doesn't have.
 - **No sequencing or predictability.** Each pitch is scored alone. The previous pitch,
