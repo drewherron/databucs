@@ -32,7 +32,7 @@ P(foul) = P(swing) × P(contact | swing) × P(foul | contact).
 
 ## Inputs
 
-Each model has 113 input columns (`src/databucs/models/features.py`):
+Each model has 116 input columns (`src/databucs/models/features.py`):
 - **The pitch's own values:** velocity, spin, movement, release, and location relative to
   the batter. Location is horizontal distance toward the batter and height as a fraction of
   the batter's strike zone.

@@ -73,9 +73,9 @@ where his pitches really landed. For a pitcher whose command is better than that
 usual mix can beat every aimed option, and then every option shows as "avoid".
 - The endpoint's example request (the snapshot's busiest pitcher at 1-2 with a runner on
   third) is one such case.
-- In the Detroit batch table, the best option is worse than the usual mix in 0.5–7% of
-  situations, mostly for a few pitchers (Antwone Kelly 16 of 112, Kirby Yates 14, Jared
-  Jones 11).
+- In the Detroit batch table, the best option is worse than the usual mix in 1–9% of
+  situations, mostly for a few pitchers (Antwone Kelly and Kirby Yates 18 of 112 each,
+  Jared Jones 12).
 - A per-pitcher miss size would fix it, but it needs intended targets, which public data
   doesn't have.
 

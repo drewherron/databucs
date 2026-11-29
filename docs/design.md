@@ -36,9 +36,11 @@ gold ──── fact_pitch (game state, outcomes, run value), run expectancy�
   ▼
 ml ────── feature tables (batter profile, pitcher arsenal), point in time
   ▼
-five LightGBM outcome models ── MLflow, UC registry, @champion / @challenger
+five LightGBM outcome models ── MLflow, UC registry, @champion / @challenger / @previous
   ▼
-recommender ─┬─ batch: pitch_option_scores ── AI/BI dashboard "Series prep"
+recommender ─┬─ batch: pitch_option_scores ─┬─ AI/BI dashboard "Series prep"
+             │    ▼                         │
+             │  simulator: matchup_simulations ┘
              └─ real time: pyfunc + feature snapshot ── Model Serving endpoint
 ```
 
@@ -52,7 +54,7 @@ Free Edition serverless compute.
 | Auto Loader | landing files into bronze, each exactly once |
 | Lakeflow Jobs (wheel tasks, for_each, run_job) | ingest, features, training, recommender, serving |
 | Feature Engineering in UC | point-in-time feature tables, lineage to models |
-| MLflow + UC model registry | experiments, metrics, aliases (@champion / @challenger) |
+| MLflow + UC model registry | experiments, metrics, aliases (@champion / @challenger / @previous) |
 | Model Serving | the real-time recommender endpoint |
 | AI/BI dashboards | the coach-facing report, deployed by the bundle |
 
@@ -113,6 +115,14 @@ Free Edition serverless compute.
   average, and one with a lot looks like himself. The prior sizes are judgment calls.
 - **Batter "cells"** (pitch group × in or out of zone × count group): the batter's swing,
   whiff and contact quality where *this* pitch would be.
+- **Results over expected, per pitch type.** Measurements miss deception and command, so
+  each arsenal row also says how that pitch has done (whiffs, chases, contact quality)
+  compared with the league in the same zone and count. It's a property of the pitch, not
+  one number for the pitcher, because the recommender compares a pitcher's pitches with
+  each other. It only uses data from before the row's date.
+  - *Tried and not kept:* fitted (empirical Bayes) shrinkage priors, which didn't change
+    accuracy, and a called-strikes-over-expected feature, which made it worse (it mostly
+    measures the catcher and umpire).
 - **Pitch shape over pitch labels.** Labels change across seasons (sweeper split out of
   slider in 2023), so the models get velocity, movement, release, and differences from the
   pitcher's primary fastball.
@@ -138,11 +148,16 @@ Free Edition serverless compute.
   beats the current champion's test log loss. It's forced when the inputs change.
   Retraining with the same settings moves log loss by about 0.001, so that's the noise
   floor for promotion.
+- **Promote on the forward test when log loss can't tell.** When a change moves test log
+  loss by less than that noise, it trains as `@challenger` only and has to win the
+  simulator's forward-in-time test (below). The old champions keep `@previous` for
+  rollback.
 
 ### Recommender
 
-- **Options are the pitcher's real arsenal × target zones.** Pitch types with ≥3% usage,
-  each with his average velocity and movement, aimed at Statcast zones 1–9 and the four
+- **Options are the pitcher's real arsenal × target zones.** Established pitch types only
+  (100 thrown, or 10% of the mix with at least 25), each with his average velocity and
+  movement, aimed at Statcast zones 1–9 and the four
   chase quadrants. That keeps the advice to things he actually throws.
 - **Aim and miss.** A pitcher aims somewhere, and the pitch lands around it.
   - The models score a grid of 221 landing spots per pitch type.
@@ -166,6 +181,19 @@ Free Edition serverless compute.
   last one played. Lineups are projected from recent starts, since teams post them hours
   before a game, and a custom lineup can be passed. Pitchers are the recent staff plus the
   probable starters.
+
+### Simulator and matchup rankings
+
+- **Whole plate appearances, solved exactly.** Twelve counts and a few transitions, so
+  working back from 3-2 gives exact expected runs, strikeouts and walks with no sampling
+  noise. It reuses the batch table's probabilities, so the report and the rankings value
+  pitches the same way.
+- **Rank on the usual mix.** The rankings use what each pitcher actually throws. Following
+  the top option every pitch is shown as an upper bound, since options assume a
+  league-average miss.
+- **Checked forward in time.** Comparing with the same season's results can be passed by
+  leaking those results into the features. The forward test builds everything as of July
+  1 and scores what happened after, against a naive forecast (his own rate before July 1).
 
 ### Report
 
@@ -214,6 +242,7 @@ Free Edition serverless compute.
 | Within-situation backtest, 2026 | slope 1.05 ± 0.01 (0.96 ± 0.02 within in or out of the zone); best third of pitches gave up 7.0 fewer runs per 100 than the worst, 6.4 predicted |
 | Recommender vs real counts | model averages by count and zone match 2023–2025 results (e.g. 3-1 in zone −0.063 vs −0.059) |
 | Batch vs real-time engine | identical to 3e-17 runs on 20 sampled situations |
+| Simulator forward test, as of 2026-07-01 (60 pitchers) | K% correlation 0.70 (naive 0.71), BB% 0.43 (naive 0.44) |
 
 ## Strengths
 
@@ -277,9 +306,9 @@ Free Edition serverless compute.
 Roughly in order of value:
 
 1. **Better matchup rankings.** The [simulator](simulator.md) and the dashboard's
-   Matchup rankings page give runs, K% and BB% per pitcher × hitter. Next: widen the
-   compressed spread between pitchers (a pitcher's own past results), reliever tiers for
-   each three-batter part of the order, and starters by time through the order.
+   Matchup rankings page give runs, K% and BB% per pitcher × hitter. Next: reliever tiers
+   for each three-batter part of the order, and starters by time through the order. Beating
+   the naive forecast likely needs what the models can't see yet (sequencing, see 4).
 2. **Production deploy and scheduling.** Deploy `prod`, backfill, and schedule ingest →
    features → recommender before each series, with `register_recommender` daily in season.
 3. **Similar hitters** (Vector Search, which allows one endpoint on Free Edition). Back up
@@ -295,7 +324,6 @@ Roughly in order of value:
 8. **Report extras.** A printable per-hitter report, and a short plain-English summary per
    hitter with `ai_query` that may only state numbers from the tables.
 9. **Smaller refinements.**
-   - empirical-Bayes shrinkage priors
    - a margin or several seeds for champion promotion
    - per-pitcher scenario defaults (a starter's real times through the order)
    - an online feature store as a learning exercise

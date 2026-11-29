@@ -132,7 +132,7 @@ pitcher's usual mix in the same situation:
 - **fine:** in between
 
 The report groups options this way instead of ranking options that are within noise of
-each other. On the Detroit demo, 4–23% of options are strong and 27–72% avoid, depending on
+each other. On the Detroit demo, 3–23% of options are strong and 11–71% avoid, depending on
 the situation.
 
 **Locations** are from the batter's point of view. Zones are numbered from the catcher's
@@ -173,31 +173,32 @@ later series needs new defaults, or none.
 With no upcoming series in November, the job fell back to a demo on the last series of
 2026. It used data through 2026-09-24 and scored:
 - 14 Detroit batters (the projected lineup) against 15 Pirates pitchers
-- 8 scenarios, with each pitcher's 2–7 pitch types aimed at 13 zones
-- 1,608,880 landing-spot rows, giving 94,640 options
+- 14 scenarios (the 8 below, plus the other bases-empty counts the simulator needs), with
+  each pitcher's established pitch types aimed at 13 zones
+- 150,332 options, with the current @champion models
 
 **Where the best option is aimed, by scenario** (averages over all pitcher × batter pairs):
 
 | Scenario | Usual mix | Best option | Gain | Gap to 2nd | Best is chase / corner / middle |
 |---|---|---|---|---|---|
-| first_pitch | −0.001 | −0.008 | −0.007 | 0.001 | 0% / 3% / 97% |
-| ahead_0_2 | −0.007 | −0.014 | −0.007 | 0.003 | 80% / 10% / 10% |
-| ahead_1_2 | −0.002 | −0.011 | −0.009 | 0.003 | 69% / 14% / 18% |
-| behind_2_0 | −0.001 | −0.011 | −0.011 | 0.002 | 0% / 1% / 99% |
-| behind_3_1 | −0.004 | −0.021 | −0.017 | 0.003 | 0% / 3% / 97% |
-| full_count | +0.006 | −0.028 | −0.034 | 0.004 | 7% / 31% / 62% |
-| need_strikeout | −0.007 | −0.021 | −0.014 | 0.003 | 42% / 9% / 49% |
-| risp_two_outs | −0.008 | −0.018 | −0.010 | 0.002 | 16% / 21% / 63% |
+| first_pitch | −0.001 | −0.007 | −0.006 | 0.001 | 0% / 2% / 98% |
+| ahead_0_2 | −0.006 | −0.014 | −0.008 | 0.004 | 78% / 8% / 14% |
+| ahead_1_2 | −0.002 | −0.011 | −0.009 | 0.004 | 72% / 10% / 18% |
+| behind_2_0 | 0.000 | −0.011 | −0.010 | 0.002 | 0% / 0% / 100% |
+| behind_3_1 | −0.002 | −0.020 | −0.017 | 0.003 | 0% / 1% / 99% |
+| full_count | +0.005 | −0.028 | −0.034 | 0.004 | 7% / 33% / 60% |
+| need_strikeout | −0.006 | −0.020 | −0.014 | 0.004 | 48% / 12% / 40% |
+| risp_two_outs | −0.008 | −0.017 | −0.009 | 0.002 | 18% / 25% / 57% |
 
 Values are runs per pitch; negative is good for the pitcher. "Middle" is zones 2, 4, 5, 6
 and 8; "corner" is 1, 3, 7 and 9.
 
 What the numbers say:
 - **The advice follows the count.** Behind in the count, aim at the middle. Ahead,
-  expand: at 0-2 the best option is a chase pitch 80% of the time.
+  expand: at 0-2 the best option is a chase pitch 78% of the time.
 - **Effect of the miss model:** before it, the best option was a corner most of the time
   in every count. It also beat the usual mix by 0.04–0.10 runs per pitch. With misses on
-  both sides, the gains are 0.007–0.034, largest at full count.
+  both sides, the gains are 0.006–0.034, largest at full count.
 - **Close calls:** the best and second-best options differ by 0.001–0.004 runs. The best
   option's own range across aim points (0.002–0.014) is usually wider than that gap.
 
@@ -260,7 +261,7 @@ never trained on 2026.
 
 - **Miss model:** one league-wide miss size for every pitcher and pitch type. For pitchers
   with better command than that, the usual mix can beat every aimed option. In the
-  Detroit demo, the best option is worse than the usual mix in 0.5–7% of situations,
+  Detroit demo, the best option is worse than the usual mix in 1–9% of situations,
   concentrated in a few pitchers. See [serving.md](serving.md). Real command
   differs, both by pitcher and by pitch (breaking balls miss more). A pitcher-specific
   estimate needs intended targets, which public data doesn't have.
